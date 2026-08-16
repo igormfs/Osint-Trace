@@ -1,4 +1,4 @@
-## Evidence Integrity
+``` ## Evidence Integrity
 
 Collected evidence receives a SHA-256 hash.
 
@@ -6,7 +6,7 @@ The hash can later be used to verify whether the stored evidence has been modifi
 
 Example:
 
-```text
+text
 EV-DNS-0001    ✓ INTACT
 EV-DNS-0002    ✓ INTACT
 EV-DNS-0003    ✓ INTACT
