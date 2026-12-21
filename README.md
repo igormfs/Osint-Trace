@@ -1,21 +1,48 @@
-``` ## Evidence Integrity
+<div align="center">
 
-Collected evidence receives a SHA-256 hash.
+# `OSINT-Trace`
 
-The hash can later be used to verify whether the stored evidence has been modified.
+**Open-source intelligence investigation framework focused on structured evidence collection, SHA-256 integrity verification, DNS analysis, and reproducible Markdown reporting.**
 
-Example:
+[![Python](https://img.shields.io/badge/Python-3.11+-141418?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
+[![Typer CLI](https://img.shields.io/badge/CLI-Typer_%2B_Rich-141418?style=for-the-badge&logo=gnubash&logoColor=white)](src/osint_trace/cli.py)
+[![Pydantic](https://img.shields.io/badge/Models-Pydantic-141418?style=for-the-badge&logo=pydantic&logoColor=white)](src/osint_trace/core/models.py)
+[![Integrity](https://img.shields.io/badge/Integrity-SHA--256-141418?style=for-the-badge&logo=shieldsdotio&logoColor=white)](src/osint_trace/core/evidence.py)
+[![Author](https://img.shields.io/badge/Author-@slicesec-0b0b0e?style=for-the-badge)](https://slicesec.me/#osint)
 
-text
+</div>
+
+---
+
+## Core Capabilities
+
+| Pillar | Implementation |
+| :--- | :--- |
+| **Evidence Integrity** | Every collected artifact receives a deterministic **SHA-256** hash to detect tampering (`✓ INTACT`). |
+| **DNS Collection & Analysis** | Structured DNS collection and automated finding generation linked directly to source evidence. |
+| **Investigation Audit Log** | Timestamped `investigation.log` tracking lifecycle events from target identification to case completion. |
+| **Markdown Reporting** | Generates structured case reports under `cases/<CASE-ID>/report.md`. |
+| **Modular Architecture** | Clear separation between `collectors/`, `analyzers/`, `core/`, `exporters/`, and `reporting/`. |
+
+---
+
+## Investigation Workflow
+
+```text
+Target ─▶ Investigation ─▶ Collector ─▶ Evidence (SHA-256) ─▶ Analyzer ─▶ Findings ─▶ Persistence ─▶ Integrity Check ─▶ Markdown Report
+```
+
+### Example Integrity Verification
+
+```text
 EV-DNS-0001    ✓ INTACT
 EV-DNS-0002    ✓ INTACT
 EV-DNS-0003    ✓ INTACT
+```
 
-## DNS Analysis
-Collected DNS evidence can be analyzed to generate findings associated with the corresponding evidence.
+### Example Audit Log Events
 
-## Investigation Logging
-Each investigation produces an investigation.log containing events such as:
+```text
 Investigation started
 Target identified
 Collector started
@@ -24,44 +51,76 @@ Analyzer started
 Finding generated
 Investigation closed
 Investigation completed
+```
 
-## Markdown Reports
-Completed investigations can be exported as Markdown reports.
-Example:
-PYTHONPATH=src python -m osint_trace.cli report CASE-2026-0001
-This generates:
-cases/CASE-2026-0001/report.md
+---
 
-## CLI
-Show Available Commands
+## CLI Usage
+
+```bash
+# Show available commands & version
 PYTHONPATH=src python -m osint_trace.cli --help
-Show the Project Version
 PYTHONPATH=src python -m osint_trace.cli version
 
-Start an Investigation
-For a domain:
+# Start a domain investigation
 PYTHONPATH=src python -m osint_trace.cli investigate target domain example.com
-List Cases
-PYTHONPATH=src python -m osint_trace.cli case list
-Show a Case
-PYTHONPATH=src python -m osint_trace.cli case show CASE-2026-0001
-List Evidence
-PYTHONPATH=src python -m osint_trace.cli evidence list CASE-2026-0001
-Verify Evidence Integrity
-PYTHONPATH=src python -m osint_trace.cli evidence verify CASE-2026-0001
-Generate a Report
-PYTHONPATH=src python -m osint_trace.cli report CASE-2026-0001
 
-## Project Structure
-OSINT-Trace/
+# Manage cases & inspect evidence
+PYTHONPATH=src python -m osint_trace.cli case list
+PYTHONPATH=src python -m osint_trace.cli case show CASE-2026-0001
+PYTHONPATH=src python -m osint_trace.cli evidence list CASE-2026-0001
+PYTHONPATH=src python -m osint_trace.cli evidence verify CASE-2026-0001
+
+# Generate Markdown report -> cases/CASE-2026-0001/report.md
+PYTHONPATH=src python -m osint_trace.cli report CASE-2026-0001
+```
+
+---
+
+## Installation & Tests
+
+```bash
+# 1. Clone repository
+git clone https://github.com/igormfs/Osint-Trace.git
+cd Osint-Trace
+
+# 2. Create & activate virtual environment
+python -m venv .venv
+source .venv/bin/activate        # Bash / Zsh
+# source .venv/bin/activate.fish # Fish
+# .\.venv\Scripts\Activate.ps1   # Windows PowerShell
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Run full test suite
+PYTHONPATH=src pytest
+```
+
+<details>
+<summary><strong>Project Structure & Test Coverage (10 test modules)</strong></summary>
+
+```text
+Osint-Trace/
 ├── src/
 │   └── osint_trace/
 │       ├── analyzers/
+│       │   └── dns.py
 │       ├── collectors/
+│       │   └── dns.py
 │       ├── core/
+│       │   ├── case.py
+│       │   ├── case_id.py
+│       │   ├── confidence.py
+│       │   ├── engine.py
+│       │   ├── evidence.py
+│       │   ├── logger.py
+│       │   ├── models.py
+│       │   └── repository.py
+│       ├── exporters/
 │       ├── reporting/
+│       │   └── report.py
 │       └── cli.py
-│
 ├── tests/
 │   ├── test_case.py
 │   ├── test_case_id.py
@@ -73,91 +132,29 @@ OSINT-Trace/
 │   ├── test_models.py
 │   ├── test_report.py
 │   └── test_repository.py
-│
-├── .gitignore
 ├── LICENSE
 ├── README.md
 └── requirements.txt
+```
 
-## Installation
+</details>
 
-Clone the Repository
-git clone <REPOSITORY_URL>
-cd OSINT-Trace
-
-Create a Virtual Environment
-python -m venv .venv
-
-Activate it on Fish
-source .venv/bin/activate.fish
-
-Activate it on Bash or Zsh
-source .venv/bin/activate
-
-## Install Dependencies
-pip install -r requirements.txt
-
-## Running Tests
-Run the complete test suite:
-PYTHONPATH=src pytest
-
-The test suite covers:
-- Investigation cases
-- Case identifiers
-- DNS collection
-- DNS analysis
-- Investigation engine
-- Evidence models
-- Investigation logging
-- Repository persistence
-- Report generation
-
-## Investigation Workflow
-The current architecture follows this general workflow:
-Target
-  ↓
-Investigation
-  ↓
-Collector
-  ↓
-Evidence
-  ↓
-Analyzer
-  ↓
-Findings
-  ↓
-Persistence
-  ↓
-Integrity Verification
-  ↓
-Report
+---
 
 ## Design Principles
 
-## Reproducibility
-Investigations should produce structured data that can be reviewed later.
+- **Reproducibility:** Investigations produce structured data that can be reviewed and audited later.
+- **Traceability:** Every finding remains linked to its source collector and evidence ID.
+- **Integrity:** Stored evidence is hashed with **SHA-256** for independent verification.
+- **Separation of Concerns:** Collection, analysis, persistence, and reporting are isolated layers.
+- **Testability:** Core models, engine, logging, persistence, and reporting are covered by automated `pytest` tests.
 
-## Traceability
-Evidence should remain associated with its source and the findings derived from it.
+## Legal & Ethical Use
 
-## Integrity
-Evidence is hashed using SHA-256 so its stored value can be verified later.
+> `OSINT-Trace` is intended strictly for legitimate security research, authorized investigations, defensive security work, and educational purposes. Only investigate systems, domains, or targets you are authorized to assess.
 
-## Separation of Concerns
-Collection, analysis, persistence and reporting are implemented as separate components.
+---
 
-## Testability
-Core functionality is covered by automated tests.
-
-## Development Status
-OSINT-Trace is currently under active development.
-The current implementation focuses on the foundational investigation pipeline and DNS-based collection.
-Future development may expand the framework with additional collectors, analyzers, target types and reporting capabilities.
-
-## Legal and Ethical Use
-OSINT-Trace is intended for legitimate security research, authorized investigations, defensive security work and educational purposes.
-Only investigate systems, domains, accounts or other targets that you are authorized to investigate.
-The authors are not responsible for misuse of the software.
-
-License
-This project is distributed under the license included in the LICENSE file.
+<div align="center">
+  <sub>Licensed under the terms in <a href="LICENSE">LICENSE</a> • <a href="https://slicesec.me/#osint">slicesec.me</a></sub>
+</div>
